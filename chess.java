@@ -1,5 +1,11 @@
-class chess {
+class Chess {
     public static void main(String[] args) {
-        System.out.println("Hello World");
+        //test a piece
+        String s = "abc";
+        System.out.println(s.charAt(1));
+        // Print string s
+
+        
     }
 }
+
