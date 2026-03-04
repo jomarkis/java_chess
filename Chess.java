@@ -16,7 +16,7 @@ class Chess {
                 break;
             }
             if (move.valid_format) {
-                System.out.println("Valid move format: " + input);
+                System.out.println("Valid format: " + input);
                 break;
                 // Here you can add code to execute the move on the board
             }
