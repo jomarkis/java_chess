@@ -25,21 +25,27 @@ public class Piece {
 
     // This method returns the legal moves specific to Bishop, Rook, and Queen
     // pieces (same logic)
-    ArrayList<int[]> legalMoves_BRQ(Piece[][] board, int[] mov_x, int[] mov_y, int mul[]) {
+    ArrayList<int[]> legalMoves_BRQ(Piece[][] board, int[] piece_mov_x, int[] piece_mov_y, int mul[]) {
         ArrayList<int[]> legalmoves = new ArrayList<int[]>();
         int x = this.position[0];
         int y = this.position[1];
         int stop;
-
+        int[] mov_x = new int[piece_mov_x.length];
+        int[] mov_y = new int[piece_mov_y.length];
         while (true) {
             //
             for (int j = 0; j < mov_x.length; j++) {
-                mov_x[j] = mov_x[j] * mul[j];
-                mov_y[j] = mov_y[j] * mul[j];
+                mov_x[j] = piece_mov_x[j] * mul[j];
+                mov_y[j] = piece_mov_y[j] * mul[j];
             }
             stop = 0;
             for (int j = 0; j < mov_x.length; j++) {
+                if (mul[j] == 0) {
+                    stop++;
+                    continue;
+                }
                 if (x + mov_x[j] < 1 || x + mov_x[j] > 8 || y + mov_y[j] < 1 || y + mov_y[j] > 8) {
+                    mul[j] = 0; // Stop moving in this direction if it goes out of bounds
                     stop++;
                     continue; // Skip moves that go out of bounds
                 }
@@ -101,19 +107,18 @@ public class Piece {
         if (this.type.equals("P") && this.color.equals("White")) {
             if (board[x - 1][y].type.equals("-")) {
                 legalmoves.add(new int[] { x - 1, y });
+                if (x == 7) {
+                    if (board[x - 2][y].type.equals("-")) {
+                        legalmoves.add(new int[] { x - 2, y });
+                    }
+
+                }
             }
             if (board[x - 1][y - 1].color.equals("Black")) {
                 legalmoves.add(new int[] { x - 1, y - 1 });
             }
             if (board[x - 1][y + 1].color.equals("Black")) {
                 legalmoves.add(new int[] { x - 1, y + 1 });
-            }
-
-            if (x == 7) {
-                if (board[x - 2][y].type.equals("-")) {
-                    legalmoves.add(new int[] { x - 2, y });
-                }
-
             }
         }
         // Black pawn
