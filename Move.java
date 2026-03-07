@@ -23,8 +23,6 @@ public class Move {
             this.valid_format = true;
             this.y = s.charAt(0) - 'a' + 1; // Στήλη (γράμμα)
             this.x = s.charAt(1) - '1' + 1; // Σειρά (αριθμός)
-        } else {
-            System.out.println("Invalid input.");
         }
 
     }

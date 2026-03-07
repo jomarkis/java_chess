@@ -1,3 +1,6 @@
+import java.lang.reflect.Array;
+import java.util.ArrayList;
+
 public class Board {
 
     Piece[][] chessboard = new Piece[10][10];
@@ -48,5 +51,68 @@ public class Board {
             }
             System.out.println();
         }
+    }
+
+    public Piece getPiece(int x, int y) {
+        return this.chessboard[x][y];
+    }
+
+    boolean isKingChecked(String color) {
+        int king_x = 0;
+        int king_y = 0;
+        boolean king_found = false;
+        for (int i = 1; i < 9; i++) {
+            for (int j = 1; j < 9; j++) {
+                if (chessboard[i][j].type.equals("K") && chessboard[i][j].color.equals(color)) {
+                    king_x = i;
+                    king_y = j;
+                    king_found = true;
+                    break;
+                }
+            }
+            if (king_found) {
+                break;
+            }
+        }
+        for (int i = 1; i < 9; i++) {
+            for (int j = 1; j < 9; j++) {
+                if (!chessboard[i][j].type.equals("-") && !chessboard[i][j].color.equals(color)) {
+                    for (int[] move : chessboard[i][j].legalMoves(chessboard)) {
+                        if (move[0] == king_x && move[1] == king_y) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    ArrayList<int[]> allMoves(String color, ArrayList<int[]> legalmoves, int startx, int starty) {
+        ArrayList<int[]> allLegalMoves = new ArrayList<int[]>();
+        for (int[] move : legalmoves) {
+            int x = move[0];
+            int y = move[1];
+
+            Piece temp = chessboard[x][y];
+
+            chessboard[x][y] = chessboard[startx][starty];
+            chessboard[startx][starty] = new Piece(startx, starty, "None", "-");
+
+            chessboard[x][y].position[0] = x;
+            chessboard[x][y].position[1] = y;
+
+            if (!isKingChecked(color)) {
+                allLegalMoves.add(new int[] { x, y });
+            }
+            chessboard[startx][starty] = chessboard[x][y];
+            chessboard[x][y] = temp;
+
+            chessboard[startx][starty].position[0] = startx;
+            chessboard[startx][starty].position[1] = starty;
+
+        }
+
+        return allLegalMoves;
     }
 }
