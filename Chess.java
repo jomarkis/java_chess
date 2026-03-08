@@ -13,9 +13,11 @@ class Chess {
         chessboard.printBoard();
 
         Scanner scanner = new Scanner(System.in);
+        // Game Loop
         while (true) {
             System.out.println("It's " + turn + "'s turn.");
             System.out.println("----------------------------");
+            // Select Piece Loop
             while (true) {
                 System.out.println("Enter the coordinates of the piece you want to move: ");
                 String input = scanner.nextLine();
@@ -50,6 +52,7 @@ class Chess {
                     continue;
                 }
                 System.out.println("Valid piece selected at: " + input);
+                // Select Destination Loop
                 while (true) {
                     System.out.println("Enter the coordinates of the destination: ");
                     String toInput = scanner.nextLine();
@@ -86,8 +89,10 @@ class Chess {
 
                     break;
                 }
+                // End of Destination Loop
                 break;
             }
+            // End of Piece Selection Loop
 
             if (turn.equals("White")) {
                 turn = "Black";
@@ -95,7 +100,21 @@ class Chess {
                 turn = "White";
             }
 
+            // Check for Check
+            if (chessboard.isKingChecked(turn) && !chessboard.hasAnyLegalMoves(turn)) {
+                System.out.println(turn + " king checkmated! End of the game.");
+                break;
+            } else if (!chessboard.hasAnyLegalMoves(turn)) {
+                System.out.println(turn + " king has no where to go. Stakemate! End of the game.");
+                break;
+            } else if (chessboard.isKingChecked(turn)) {
+                System.out.println(turn + " king is in check!");
+            }
+
+            // Check for Checkmate (king checked and no legal moves for the king)
+
         }
+        // End of Game Loop
 
     }
 }

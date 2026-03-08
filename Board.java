@@ -57,6 +57,7 @@ public class Board {
         return this.chessboard[x][y];
     }
 
+    // This method checks if the king of the given color is in check
     boolean isKingChecked(String color) {
         int king_x = 0;
         int king_y = 0;
@@ -117,5 +118,19 @@ public class Board {
         }
 
         return allLegalMoves;
+    }
+
+    // This method checks if every piece of a given color has legal moves. If not,
+    // returns false.
+    boolean hasAnyLegalMoves(String color) {
+        for (int i = 1; i < 9; i++) {
+            for (int j = 1; j < 9; j++) {
+                if (chessboard[i][j].color.equals(color)
+                        && !this.allMoves(color, chessboard[i][j].legalMoves(chessboard), i, j).isEmpty()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
