@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.Scanner;
 
 class Chess {
@@ -43,10 +44,55 @@ class Chess {
                     System.out.println("You can not move " + selectedPiece.color + " pieces.");
                     continue;
                 }
-                if (selectedPiece.legalMoves(board).isEmpty()) {
+                ArrayList<int[]> alllegalMoves = chessboard.allMoves(turn, selectedPiece.legalMoves(board), x, y);
+                if (alllegalMoves.isEmpty()) {
                     System.out.println("The piece at " + input + " has no legal moves.");
                     continue;
                 }
+                System.out.println("Valid piece selected at: " + input);
+                while (true) {
+                    System.out.println("Enter the coordinates of the destination: ");
+                    String toInput = scanner.nextLine();
+                    move.setDest(toInput);
+                    if (move.exit) {
+                        System.out.println("Exiting the game. Goodbye!");
+                        scanner.close();
+                        return;
+                    }
+                    if (!move.valid_format) {
+                        System.out.println("Invalid format. Please enter coordinates in the format 'e4'.");
+                        continue;
+                    }
+                    int dx = move.nx;
+                    int dy = move.ny;
+                    boolean isLegal = false;
+                    for (int[] lmove : alllegalMoves) {
+                        if (lmove[0] == dx && lmove[1] == dy) {
+                            isLegal = true;
+                            break;
+                        }
+                    }
+
+                    if (!isLegal) {
+                        System.out.println("Invalid move. The piece cannot move to " + toInput);
+                        continue;
+                    }
+                    // Move the piece
+                    chessboard.chessboard[dx][dy] = selectedPiece;
+                    chessboard.chessboard[x][y] = new Piece(x, y, "None", "-");
+                    chessboard.chessboard[dx][dy].position[0] = dx;
+                    chessboard.chessboard[dx][dy].position[1] = dy;
+                    chessboard.printBoard();
+
+                    break;
+                }
+                break;
+            }
+
+            if (turn.equals("White")) {
+                turn = "Black";
+            } else {
+                turn = "White";
             }
 
         }

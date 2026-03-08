@@ -1,4 +1,3 @@
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 
 public class Board {
@@ -20,26 +19,27 @@ public class Board {
                 }
             }
         }
-        String[] nums = { "1", "2", "3", "4", "5", "6", "7", "8" };
+        String[] nums = { "8", "7", "6", "5", "4", "3", "2", "1" };
         String[] letters = { "a", "b", "c", "d", "e", "f", "g", "h" };
         for (int i = 1; i < 9; i++) {
             chessboard[0][i] = new Piece(0, i, "None", letters[i - 1]);
             chessboard[9][i] = new Piece(9, i, "None", letters[i - 1]);
 
         }
-        int n = 7;
         for (int i = 1; i < 9; i++) {
             chessboard[i][0] = new Piece(i, 0, "None", nums[i - 1]);
             chessboard[i][9] = new Piece(i, 9, "None", nums[i - 1]);
-            n = n - 2;
         }
 
         String[] pieces_letters = { "R", "H", "B", "Q", "K", "B", "H", "R" };
         for (int i = 0; i < 8; i++) {
-            chessboard[2][i + 1] = new Piece(2, i + 1, "White", "P");
-            chessboard[7][i + 1] = new Piece(7, i + 1, "Black", "P");
-            chessboard[1][i + 1] = new Piece(1, i + 1, "White", pieces_letters[i]);
-            chessboard[8][i + 1] = new Piece(8, i + 1, "Black", pieces_letters[i]);
+            // Τα Μαύρα πάνε πάνω (γραμμές 1 και 2)
+            chessboard[1][i + 1] = new Piece(1, i + 1, "Black", pieces_letters[i]);
+            chessboard[2][i + 1] = new Piece(2, i + 1, "Black", "P");
+
+            // Τα Λευκά πάνε κάτω (γραμμές 8 και 7)
+            chessboard[8][i + 1] = new Piece(8, i + 1, "White", pieces_letters[i]);
+            chessboard[7][i + 1] = new Piece(7, i + 1, "White", "P");
         }
 
     }
@@ -90,6 +90,9 @@ public class Board {
 
     ArrayList<int[]> allMoves(String color, ArrayList<int[]> legalmoves, int startx, int starty) {
         ArrayList<int[]> allLegalMoves = new ArrayList<int[]>();
+        if (legalmoves.isEmpty()) {
+            return allLegalMoves;
+        }
         for (int[] move : legalmoves) {
             int x = move[0];
             int y = move[1];
