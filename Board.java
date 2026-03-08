@@ -57,6 +57,21 @@ public class Board {
         return this.chessboard[x][y];
     }
 
+    boolean isSquareChecked(int x, int y, String color) {
+        for (int i = 1; i < 9; i++) {
+            for (int j = 1; j < 9; j++) {
+                if (!chessboard[i][j].type.equals("-") && !chessboard[i][j].color.equals(color)) {
+                    for (int[] move : chessboard[i][j].legalMoves(chessboard)) {
+                        if (move[0] == x && move[1] == y) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     // This method checks if the king of the given color is in check
     boolean isKingChecked(String color) {
         int king_x = 0;
@@ -75,18 +90,7 @@ public class Board {
                 break;
             }
         }
-        for (int i = 1; i < 9; i++) {
-            for (int j = 1; j < 9; j++) {
-                if (!chessboard[i][j].type.equals("-") && !chessboard[i][j].color.equals(color)) {
-                    for (int[] move : chessboard[i][j].legalMoves(chessboard)) {
-                        if (move[0] == king_x && move[1] == king_y) {
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-        return false;
+        return isSquareChecked(king_x, king_y, color);
     }
 
     ArrayList<int[]> allMoves(String color, ArrayList<int[]> legalmoves, int startx, int starty) {
@@ -94,6 +98,31 @@ public class Board {
         if (legalmoves.isEmpty()) {
             return allLegalMoves;
         }
+        // Castling
+        // Rule 1: King not moved and not in check
+        if (chessboard[startx][starty].type.equals("K") && !chessboard[startx][starty].hasMoved
+                && !isKingChecked(color)) {
+            // Kingside Castling
+            if (chessboard[startx][8].type.equals("R") && chessboard[startx][8].color.equals(color) // Rule 2: Rook not
+                                                                                                    // moved
+                    && !chessboard[startx][8].hasMoved && chessboard[startx][6].type.equals("-") // Rule 3: Empty
+                                                                                                 // squares between and
+                                                                                                 // not checked
+                    && chessboard[startx][7].type.equals("-") && !isSquareChecked(startx, 6, color)
+                    && !isSquareChecked(startx, 7, color)) {
+                legalmoves.add(new int[] { startx, 8 });
+                legalmoves.add(new int[] { startx, 7 });
+            }
+            // Queenside Castling
+            if (chessboard[startx][1].type.equals("R") && chessboard[startx][1].color.equals(color)
+                    && !chessboard[startx][1].hasMoved && chessboard[startx][2].type.equals("-")
+                    && chessboard[startx][3].type.equals("-") && chessboard[startx][4].type.equals("-")
+                    && !isSquareChecked(startx, 3, color) && !isSquareChecked(startx, 4, color)) {
+                legalmoves.add(new int[] { startx, 1 });
+                legalmoves.add(new int[] { startx, 3 });
+            }
+        }
+
         for (int[] move : legalmoves) {
             int x = move[0];
             int y = move[1];
@@ -116,7 +145,6 @@ public class Board {
             chessboard[startx][starty].position[1] = starty;
 
         }
-
         return allLegalMoves;
     }
 

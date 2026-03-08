@@ -18,6 +18,7 @@ class Chess {
             System.out.println("It's " + turn + "'s turn.");
             System.out.println("----------------------------");
             // Select Piece Loop
+            boolean isPawn = false;
             while (true) {
                 System.out.println("Enter the coordinates of the piece you want to move: ");
                 String input = scanner.nextLine();
@@ -51,7 +52,10 @@ class Chess {
                     System.out.println("The piece at " + input + " has no legal moves.");
                     continue;
                 }
-                System.out.println("Valid piece selected at: " + input);
+                System.out.println("Valid piece selected at: " + input + " (" + selectedPiece.type + ").");
+                if (selectedPiece.type.equals("P")) {
+                    isPawn = true;
+                }
                 // Select Destination Loop
                 while (true) {
                     System.out.println("Enter the coordinates of the destination: ");
@@ -80,12 +84,60 @@ class Chess {
                         System.out.println("Invalid move. The piece cannot move to " + toInput);
                         continue;
                     }
+                    // Castling check
+                    if (selectedPiece.type.equals("K")
+                            && (Math.abs(dy - y) == 2 || chessboard.chessboard[dx][dy].type.equals("R"))) {
+                        if (dy == 8 || dy == 7) {
+                            // Kingside castling
+                            chessboard.chessboard[dx][8].hasMoved = true; // Mark the rook as moved
+
+                            chessboard.chessboard[dx][6] = chessboard.chessboard[dx][8]; // Move rook
+                            chessboard.chessboard[dx][8] = new Piece(dx, 8, "None", "-"); // Empty the rook's original
+                                                                                          // square
+                            // Update the rook's position
+                            chessboard.chessboard[dx][6].position[0] = dx;
+                            chessboard.chessboard[dx][6].position[1] = 6;
+
+                            dy = 7; // New king move for castling
+                        } else if (dy == 1 || dy == 3) {
+                            // Queenside castling
+                            chessboard.chessboard[dx][1].hasMoved = true; // Mark the rook as moved
+                            chessboard.chessboard[dx][4] = chessboard.chessboard[dx][1];
+                            chessboard.chessboard[dx][1] = new Piece(dx, 1, "None", "-");
+
+                            // Update the rook's position
+                            chessboard.chessboard[dx][4].position[0] = dx;
+                            chessboard.chessboard[dx][4].position[1] = 4;
+
+                            dy = 3; // New king move for castling
+                        }
+                    }
                     // Move the piece
+                    selectedPiece.hasMoved = true;
                     chessboard.chessboard[dx][dy] = selectedPiece;
                     chessboard.chessboard[x][y] = new Piece(x, y, "None", "-");
                     chessboard.chessboard[dx][dy].position[0] = dx;
                     chessboard.chessboard[dx][dy].position[1] = dy;
                     chessboard.printBoard();
+
+                    if (isPawn) {
+                        // Check for promotion
+                        if ((turn.equals("White") && dx == 1) || (turn.equals("Black") && dx == 8)) {
+                            while (true) {
+                                System.out.println("Yout pawn at " + toInput
+                                        + " can be promoted! Please enter the piece you want to promote to (Q for Queen, R for Rook, B for Bishop, H for Knight): ");
+                                String promonput = scanner.nextLine().toUpperCase();
+                                if (promonput.equals("Q") || promonput.equals("R") || promonput.equals("B")
+                                        || promonput.equals("H")) {
+                                    chessboard.chessboard[dx][dy].type = promonput;
+                                    chessboard.printBoard();
+                                    break;
+                                } else {
+                                    System.out.println("Invalid input. Please enter Q, R, B, or H.");
+                                }
+                            }
+                        }
+                    }
 
                     break;
                 }

@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 
 public class Piece {
+    boolean hasMoved = false;
     int[] position = new int[2];
     String color;
     String type;
@@ -103,6 +104,7 @@ public class Piece {
         ArrayList<int[]> legalmoves = new ArrayList<int[]>();
         int x = this.position[0];
         int y = this.position[1];
+
         // white pawn
         if (this.type.equals("P") && this.color.equals("White")) {
             if (board[x - 1][y].type.equals("-")) {
