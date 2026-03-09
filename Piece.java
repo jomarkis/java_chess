@@ -2,6 +2,7 @@ import java.util.ArrayList;
 
 public class Piece {
     boolean hasMoved = false;
+    boolean toElPassant = false;
     int[] position = new int[2];
     String color;
     String type;
@@ -122,6 +123,15 @@ public class Piece {
             if (board[x - 1][y + 1].color.equals("Black")) {
                 legalmoves.add(new int[] { x - 1, y + 1 });
             }
+            // En passant for white pawn
+            if (board[x][y - 1].type.equals("P") && board[x][y - 1].color.equals("Black")
+                    && board[x][y - 1].toElPassant) {
+                legalmoves.add(new int[] { x - 1, y - 1 });
+            }
+            if (board[x][y + 1].type.equals("P") && board[x][y + 1].color.equals("Black")
+                    && board[x][y + 1].toElPassant) {
+                legalmoves.add(new int[] { x - 1, y + 1 });
+            }
         }
         // Black pawn
         else if (this.type.equals("P") && this.color.equals("Black")) {
@@ -139,6 +149,15 @@ public class Piece {
                 legalmoves.add(new int[] { x + 1, y - 1 });
             }
             if (board[x + 1][y + 1].color.equals("White")) {
+                legalmoves.add(new int[] { x + 1, y + 1 });
+            }
+            // En passant for black pawn
+            if (board[x][y - 1].type.equals("P") && board[x][y - 1].color.equals("White")
+                    && board[x][y - 1].toElPassant) {
+                legalmoves.add(new int[] { x + 1, y - 1 });
+            }
+            if (board[x][y + 1].type.equals("P") && board[x][y + 1].color.equals("White")
+                    && board[x][y + 1].toElPassant) {
                 legalmoves.add(new int[] { x + 1, y + 1 });
             }
 
@@ -178,5 +197,4 @@ public class Piece {
         }
         return legalmoves;
     }
-
 }

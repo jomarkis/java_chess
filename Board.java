@@ -4,6 +4,8 @@ public class Board {
 
     Piece[][] chessboard = new Piece[10][10];
 
+    Piece toEnPassant = null;
+
     Board() {
 
         for (int i = 0; i < 10; i++) {
