@@ -114,35 +114,36 @@ class Chess {
                     }
 
                     // Check if he did en passant move
-                    if (isPawn && chessboard.toEnPassant != null) {
-                        if (dx == chessboard.toEnPassant.position[0] - 1 && dy == chessboard.toEnPassant.position[1]
+                    if (isPawn && chessboard.EnPassantPiece != null) {
+                        if (dx == chessboard.EnPassantPiece.position[0] - 1
+                                && dy == chessboard.EnPassantPiece.position[1]
                                 && turn.equals("White")) {
                             // Remove the pawn that was captured en passant
-                            int el_x = chessboard.toEnPassant.position[0];
-                            int el_y = chessboard.toEnPassant.position[1];
+                            int el_x = chessboard.EnPassantPiece.position[0];
+                            int el_y = chessboard.EnPassantPiece.position[1];
                             chessboard.chessboard[el_x][el_y] = new Piece(el_x, el_y, "None", "-");
-                        } else if (dx == chessboard.toEnPassant.position[0] + 1
-                                && dy == chessboard.toEnPassant.position[1] && turn.equals("Black")) {
+                        } else if (dx == chessboard.EnPassantPiece.position[0] + 1
+                                && dy == chessboard.EnPassantPiece.position[1] && turn.equals("Black")) {
                             // Remove the pawn that was captured en passant
-                            int el_x = chessboard.toEnPassant.position[0];
-                            int el_y = chessboard.toEnPassant.position[1];
+                            int el_x = chessboard.EnPassantPiece.position[0];
+                            int el_y = chessboard.EnPassantPiece.position[1];
                             chessboard.chessboard[el_x][el_y] = new Piece(el_x, el_y, "None", "-");
                         }
                     }
 
                     // Check if a pawn can be el passanted
                     if (isPawn && Math.abs(dx - x) == 2) {
-                        if (chessboard.toEnPassant != null) {
-                            chessboard.toEnPassant.toElPassant = false;
+                        if (chessboard.EnPassantPiece != null) {
+                            chessboard.EnPassantPiece.toEnPassant = false;
                         }
-                        selectedPiece.toElPassant = true;
-                        chessboard.toEnPassant = selectedPiece;
+                        selectedPiece.toEnPassant = true;
+                        chessboard.EnPassantPiece = selectedPiece;
                     } else { // Reset if emeny didn't use el passant or if he used it (in every case the
                              // toEnPassant should be reset after the opponent's move)
-                        if (chessboard.toEnPassant != null) {
-                            chessboard.toEnPassant.toElPassant = false;
+                        if (chessboard.EnPassantPiece != null) {
+                            chessboard.EnPassantPiece.toEnPassant = false;
                         }
-                        chessboard.toEnPassant = null;
+                        chessboard.EnPassantPiece = null;
                     }
 
                     // Move the piece

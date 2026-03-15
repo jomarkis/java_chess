@@ -4,7 +4,7 @@ public class Board {
 
     Piece[][] chessboard = new Piece[10][10];
 
-    Piece toEnPassant = null;
+    Piece EnPassantPiece = null;
 
     Board() {
 
@@ -21,8 +21,11 @@ public class Board {
                 }
             }
         }
+
         String[] nums = { "8", "7", "6", "5", "4", "3", "2", "1" };
         String[] letters = { "a", "b", "c", "d", "e", "f", "g", "h" };
+
+        // Initialize the borders with letters and numbers
         for (int i = 1; i < 9; i++) {
             chessboard[0][i] = new Piece(0, i, "None", letters[i - 1]);
             chessboard[9][i] = new Piece(9, i, "None", letters[i - 1]);
@@ -33,19 +36,20 @@ public class Board {
             chessboard[i][9] = new Piece(i, 9, "None", nums[i - 1]);
         }
 
+        // Initialize the pieces on the board
         String[] pieces_letters = { "R", "H", "B", "Q", "K", "B", "H", "R" };
         for (int i = 0; i < 8; i++) {
-            // Τα Μαύρα πάνε πάνω (γραμμές 1 και 2)
+            // Place Black pieces
             chessboard[1][i + 1] = new Piece(1, i + 1, "Black", pieces_letters[i]);
             chessboard[2][i + 1] = new Piece(2, i + 1, "Black", "P");
-
-            // Τα Λευκά πάνε κάτω (γραμμές 8 και 7)
+            // Place White pieces
             chessboard[8][i + 1] = new Piece(8, i + 1, "White", pieces_letters[i]);
             chessboard[7][i + 1] = new Piece(7, i + 1, "White", "P");
         }
 
     }
 
+    // This method prints the current state of the chessboard to the console.
     void printBoard() {
         for (int i = 0; i < 10; i++) {
             for (int j = 0; j < 10; j++) {
@@ -55,14 +59,20 @@ public class Board {
         }
     }
 
+    // Piece getter method to access the piece at a specific position on the board
     public Piece getPiece(int x, int y) {
         return this.chessboard[x][y];
     }
 
+    // This method checks if a specific square (x, y) is under attack by any piece
+    // of the opposite color.
     boolean isSquareChecked(int x, int y, String color) {
+        // Checks for every piece on the board
         for (int i = 1; i < 9; i++) {
             for (int j = 1; j < 9; j++) {
+                // Checks if the piece is not empty and belongs to the opposite color
                 if (!chessboard[i][j].type.equals("-") && !chessboard[i][j].color.equals(color)) {
+                    // Check if the piece can move to the square (x, y) and attack it
                     for (int[] move : chessboard[i][j].legalMoves(chessboard)) {
                         if (move[0] == x && move[1] == y) {
                             return true;
@@ -79,15 +89,19 @@ public class Board {
         int king_x = 0;
         int king_y = 0;
         boolean king_found = false;
+        // Checks every square to find the king of the given color and get its
+        // coordinates
         for (int i = 1; i < 9; i++) {
             for (int j = 1; j < 9; j++) {
                 if (chessboard[i][j].type.equals("K") && chessboard[i][j].color.equals(color)) {
                     king_x = i;
                     king_y = j;
                     king_found = true;
+                    // Break out of the inner loop once the king is found
                     break;
                 }
             }
+            // If the king is found, break out of the outer loop as well
             if (king_found) {
                 break;
             }
@@ -95,8 +109,14 @@ public class Board {
         return isSquareChecked(king_x, king_y, color);
     }
 
+    // This method gets all legal moves for a piece at a given position (startx,
+    // starty) and
+    // filters them to include only those that do not leave the king in check after
+    // the move is made. It also includes castling moves if applicable.
     ArrayList<int[]> allMoves(String color, ArrayList<int[]> legalmoves, int startx, int starty) {
+
         ArrayList<int[]> allLegalMoves = new ArrayList<int[]>();
+        // If there are no legal moves, return an empty list
         if (legalmoves.isEmpty()) {
             return allLegalMoves;
         }
@@ -125,7 +145,10 @@ public class Board {
             }
         }
 
+        // For each legal move,
         for (int[] move : legalmoves) {
+
+            // Simulate the move on the board
             int x = move[0];
             int y = move[1];
 
@@ -137,6 +160,8 @@ public class Board {
             chessboard[x][y].position[0] = x;
             chessboard[x][y].position[1] = y;
 
+            // Check if the move leaves the king in check. If not, add it to the list of all
+            // legal moves.
             if (!isKingChecked(color)) {
                 allLegalMoves.add(new int[] { x, y });
             }
@@ -152,9 +177,12 @@ public class Board {
 
     // This method checks if every piece of a given color has legal moves. If not,
     // returns false.
+    // This is used to determine if the game is in a checkmate or stalemate state.
     boolean hasAnyLegalMoves(String color) {
+        // Checks every piece of the given color on the board
         for (int i = 1; i < 9; i++) {
             for (int j = 1; j < 9; j++) {
+                // If the piece belongs to the given color and has legal moves, return true
                 if (chessboard[i][j].color.equals(color)
                         && !this.allMoves(color, chessboard[i][j].legalMoves(chessboard), i, j).isEmpty()) {
                     return true;

@@ -2,7 +2,7 @@ import java.util.ArrayList;
 
 public class Piece {
     boolean hasMoved = false;
-    boolean toElPassant = false;
+    boolean toEnPassant = false;
     int[] position = new int[2];
     String color;
     String type;
@@ -12,6 +12,8 @@ public class Piece {
         this.position[1] = y;
         this.color = color;
         this.type = type;
+
+        System.out.println("eimai gay");
     }
 
     char piecesToChar() {
@@ -125,11 +127,11 @@ public class Piece {
             }
             // En passant for white pawn
             if (board[x][y - 1].type.equals("P") && board[x][y - 1].color.equals("Black")
-                    && board[x][y - 1].toElPassant) {
+                    && board[x][y - 1].toEnPassant) {
                 legalmoves.add(new int[] { x - 1, y - 1 });
             }
             if (board[x][y + 1].type.equals("P") && board[x][y + 1].color.equals("Black")
-                    && board[x][y + 1].toElPassant) {
+                    && board[x][y + 1].toEnPassant) {
                 legalmoves.add(new int[] { x - 1, y + 1 });
             }
         }
@@ -153,11 +155,11 @@ public class Piece {
             }
             // En passant for black pawn
             if (board[x][y - 1].type.equals("P") && board[x][y - 1].color.equals("White")
-                    && board[x][y - 1].toElPassant) {
+                    && board[x][y - 1].toEnPassant) {
                 legalmoves.add(new int[] { x + 1, y - 1 });
             }
             if (board[x][y + 1].type.equals("P") && board[x][y + 1].color.equals("White")
-                    && board[x][y + 1].toElPassant) {
+                    && board[x][y + 1].toEnPassant) {
                 legalmoves.add(new int[] { x + 1, y + 1 });
             }
 
