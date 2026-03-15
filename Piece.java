@@ -1,7 +1,7 @@
 import java.util.ArrayList;
 
 public class Piece {
-    boolean hasMoved = false;
+    boolean hasMoved = false; // Checks if the piece has moved (for castling and pawn's first move)
     boolean toEnPassant = false;
     int[] position = new int[2];
     String color;
@@ -12,8 +12,6 @@ public class Piece {
         this.position[1] = y;
         this.color = color;
         this.type = type;
-
-        System.out.println("eimai gay");
     }
 
     char piecesToChar() {
