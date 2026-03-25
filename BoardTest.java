@@ -49,4 +49,69 @@ class BoardTest {
         assertEquals("R", board.chessboard[1][8].type, "h8  must be black rook");
     }
 
+    @Test
+    public void testQuickCheckMate() {
+        Board board = new Board();
+
+        executeMove(board, "e2", "e4");
+        executeMove(board, "e7", "e5");
+
+        executeMove(board, "d1", "h5");
+        executeMove(board, "b8", "a6");
+
+        executeMove(board, "f1", "c4");
+        executeMove(board, "g8", "f6");
+
+        executeMove(board, "h5", "f7");
+
+        boolean isCheckMate = board.isKingChecked("Black") && !board.hasAnyLegalMoves("Black");
+        assertTrue(isCheckMate, "Black must be ckeckmated.");
+    }
+
+    // Simulates a move.
+    private void executeMove(Board board, String start, String end) {
+        Move move = new Move(start);
+        move.setDest(end);
+
+        Piece movingPiece = board.chessboard[move.x][move.y];
+
+        // Move the piece
+        board.chessboard[move.nx][move.ny] = movingPiece;
+        board.chessboard[move.x][move.y] = new Piece(move.x, move.y, "None", "-");
+
+        // Update Piece's Cords
+        movingPiece.position[0] = move.nx;
+        movingPiece.position[1] = move.ny;
+        movingPiece.hasMoved = true;
+    }
+
+    @Test
+    public void testStalemate() {
+        Board board = new Board();
+
+        // Clear Board to simulate Stalemate.
+        clearBoard(board);
+
+        // a8 -> Black king
+        board.chessboard[1][1] = new Piece(1, 1, "Black", "K");
+
+        // b6 -> White Queen
+        board.chessboard[3][2] = new Piece(3, 2, "White", "Q");
+
+        // h1 -> White King
+        board.chessboard[8][8] = new Piece(8, 8, "White", "K");
+
+        boolean isStalemate = !board.isKingChecked("Black") && !board.hasAnyLegalMoves("Black");
+
+        assertTrue(isStalemate, "Black must be stalemate.");
+    }
+
+    // Clears the board (for Stalemate test)
+    private void clearBoard(Board board) {
+        for (int i = 1; i <= 8; i++) {
+            for (int j = 1; j <= 8; j++) {
+                board.chessboard[i][j] = new Piece(i, j, "None", "-");
+            }
+        }
+    }
 }
