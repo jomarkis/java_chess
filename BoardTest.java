@@ -1,5 +1,7 @@
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class BoardTest {
@@ -104,6 +106,31 @@ class BoardTest {
         boolean isStalemate = !board.isKingChecked("Black") && !board.hasAnyLegalMoves("Black");
 
         assertTrue(isStalemate, "Black must be stalemate.");
+    }
+
+    @Test
+    public void testCastling() {
+        Board board = new Board();
+
+        executeMove(board, "e2", "e4");
+        executeMove(board, "e7", "e5");
+
+        executeMove(board, "f1", "d3");
+        executeMove(board, "c8", "e6");
+
+        executeMove(board, "g1", "f3");
+        executeMove(board, "d8", "d6");
+
+        // Castling move
+        boolean canCastle = false;
+        ArrayList<int[]> allkingMoves = board.allMoves("White", board.chessboard[8][5].legalMoves(board.chessboard), 8, 5);
+        for (int[] move : allkingMoves) {
+            if (move[0] == 8 && move[1] == 8) {
+                canCastle = true;
+                break;
+            }
+        }
+        assertTrue(canCastle, "White king must be able to castle kingside.");
     }
 
     // Clears the board (for Stalemate test)
