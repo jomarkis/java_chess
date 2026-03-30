@@ -162,6 +162,26 @@ class BoardTest {
 
     }
 
+    @Test
+    // Test en passant move
+    public void testEnPassant() {
+        Board board = new Board();
+        executeMove(board, "e2", "e4");
+        executeMove(board, "a7", "a6");
+        executeMove(board, "e4", "e5");
+        executeMove(board, "d7", "d5");
+        // En passant move
+        boolean canEnPassant = false;
+        ArrayList<int[]> allPawnMoves = board.allMoves("White", board.chessboard[4][5].legalMoves(board.chessboard), 4, 5);
+        for (int[] move : allPawnMoves) {
+            if (move[0] == 3 && move[1] == 4) {
+                canEnPassant = true;
+                break;
+            }
+        }
+        assertTrue(canEnPassant, "White Pawn must be able to En Passant.");
+    }
+
     // Clears the board (for Stalemate test)
     private void clearBoard(Board board) {
         for (int i = 1; i <= 8; i++) {
