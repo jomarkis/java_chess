@@ -109,7 +109,10 @@ class BoardTest {
     }
 
     @Test
-    public void testCastling() {
+    // Test a valid castling
+    public void tesValidCastling() {
+
+        // Test a valid castling
         Board board = new Board();
 
         executeMove(board, "e2", "e4");
@@ -131,6 +134,32 @@ class BoardTest {
             }
         }
         assertTrue(canCastle, "White king must be able to castle kingside.");
+    }
+
+    @Test
+    // Test an invalid castling while an enemy piece is aiming.
+    public void testInvalidCastling() {
+        Board board = new Board();
+        executeMove(board, "e2", "e4");
+        executeMove(board, "e7", "e5");
+
+        executeMove(board, "g1", "h3");
+        executeMove(board, "f8", "c5");
+
+        executeMove(board, "f1", "d3");
+        executeMove(board, "c5", "f2");
+
+        // Castling move
+        boolean canCastle = false;
+        ArrayList<int[]> allkingMoves = board.allMoves("White", board.chessboard[8][5].legalMoves(board.chessboard), 8, 5);
+        for (int[] move : allkingMoves) {
+            if (move[0] == 8 && move[1] == 8) {
+                canCastle = true;
+                break;
+            }
+        }
+        assertFalse(canCastle, "White king must not be able to castle kingside.");
+
     }
 
     // Clears the board (for Stalemate test)
