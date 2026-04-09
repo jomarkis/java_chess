@@ -133,96 +133,11 @@ class Chess {
                         continue;
                     }
 
-                    // ## Castling check ##
+                    // If the move has valid format and is legal, move the piece.
 
-                    // Check if the piece is a king and if the move is a castling move (moving two
-                    // squares horizontally or moving towards a rook).
-                    if (selectedPiece.type.equals("K")
-                            && (Math.abs(dy - y) == 2 || chessboard.chessboard[dx][dy].type.equals("R"))) {
-                        // Kingside castling
-                        if (dy == 8 || dy == 7) {
-                            chessboard.chessboard[dx][8].hasMoved = true; // Mark the rook as moved
+                    chessboard.makeMove(move, selectedPiece);
 
-                            chessboard.chessboard[dx][6] = chessboard.chessboard[dx][8]; // Move rook
-                            chessboard.chessboard[dx][8] = new Piece(dx, 8, "None", "-"); // Empty the rook's original
-                                                                                          // square
-                            // Update the rook's position
-                            chessboard.chessboard[dx][6].position[0] = dx;
-                            chessboard.chessboard[dx][6].position[1] = 6;
-
-                            dy = 7; // New king move for castling
-                        }
-                        // Queenside castling
-                        else if (dy == 1 || dy == 3) {
-
-                            chessboard.chessboard[dx][1].hasMoved = true; // Mark the rook as moved
-
-                            chessboard.chessboard[dx][4] = chessboard.chessboard[dx][1]; // Move rook
-                            chessboard.chessboard[dx][1] = new Piece(dx, 1, "None", "-"); // Empty the rook's original
-                                                                                          // square
-
-                            // Update the rook's position
-                            chessboard.chessboard[dx][4].position[0] = dx;
-                            chessboard.chessboard[dx][4].position[1] = 4;
-
-                            dy = 3; // New king move for castling
-                        }
-                    }
-
-                    // ## En Passant. ##
-
-                    // # Check if it is an en passant capture. #
-
-                    // Check if the moving piece is a pawn and there is an en passant piece
-                    // available.
-                    if (isPawn && chessboard.EnPassantPiece != null) {
-
-                        // Check if the move is an en passant capture (moving diagonally to the square
-                        // behind the opponent's pawn).
-
-                        // White pawn capturing en passant
-                        if (dx == chessboard.EnPassantPiece.position[0] - 1
-                                && dy == chessboard.EnPassantPiece.position[1]
-                                && turn.equals("White")) {
-                            // Remove the pawn that was captured en passant
-                            int el_x = chessboard.EnPassantPiece.position[0];
-                            int el_y = chessboard.EnPassantPiece.position[1];
-                            chessboard.chessboard[el_x][el_y] = new Piece(el_x, el_y, "None", "-");
-                        }
-                        // Black pawn capturing en passant
-                        else if (dx == chessboard.EnPassantPiece.position[0] + 1
-                                && dy == chessboard.EnPassantPiece.position[1] && turn.equals("Black")) {
-                            // Remove the pawn that was captured en passant
-                            int el_x = chessboard.EnPassantPiece.position[0];
-                            int el_y = chessboard.EnPassantPiece.position[1];
-                            chessboard.chessboard[el_x][el_y] = new Piece(el_x, el_y, "None", "-");
-                        }
-                    }
-
-                    // # Check if the move creates an en passant opportunity for the opponent. #
-
-                    // Check if a pawn can be en passanted
-                    if (isPawn && Math.abs(dx - x) == 2) {
-                        if (chessboard.EnPassantPiece != null) {
-                            chessboard.EnPassantPiece.toEnPassant = false;
-                        }
-                        selectedPiece.toEnPassant = true;
-                        chessboard.EnPassantPiece = selectedPiece;
-                    } else { // Reset if enemy didn't use en passant or if he used it (in every case the
-                             // toEnPassant should be reset after the opponent's move)
-                        if (chessboard.EnPassantPiece != null) {
-                            chessboard.EnPassantPiece.toEnPassant = false;
-                        }
-                        chessboard.EnPassantPiece = null;
-                    }
-
-                    // Move the piece
-                    selectedPiece.hasMoved = true;
-                    chessboard.chessboard[dx][dy] = selectedPiece;
-                    chessboard.chessboard[x][y] = new Piece(x, y, "None", "-");
-                    chessboard.chessboard[dx][dy].position[0] = dx;
-                    chessboard.chessboard[dx][dy].position[1] = dy;
-                    chessboard.printBoard();
+                    chessboard.printBoard(); // Print board after move
 
                     // ## Pawn Promotion. ##
 
