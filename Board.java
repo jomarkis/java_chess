@@ -191,4 +191,106 @@ public class Board {
         }
         return false;
     }
+
+    public void makeMove(Move move, Piece selectedPiece) {
+        int x = move.x;
+        int y = move.y;
+
+        int dx = move.nx;
+        int dy = move.ny;
+
+        boolean isPawn = selectedPiece.type.equals("P");
+
+        String turn = selectedPiece.color;
+
+        // ## Castling check ##
+
+        // Check if the piece is a king and if the move is a castling move (moving two
+        // squares horizontally or moving towards a rook).
+        if (selectedPiece.type.equals("K")
+                && (Math.abs(dy - y) == 2 || this.chessboard[dx][dy].type.equals("R"))) {
+            // Kingside castling
+            if (dy == 8 || dy == 7) {
+                this.chessboard[dx][8].hasMoved = true; // Mark the rook as moved
+
+                this.chessboard[dx][6] = this.chessboard[dx][8]; // Move rook
+                this.chessboard[dx][8] = new Piece(dx, 8, "None", "-"); // Empty the rook's original
+                // square
+                // Update the rook's position
+                this.chessboard[dx][6].position[0] = dx;
+                this.chessboard[dx][6].position[1] = 6;
+
+                dy = 7; // New king move for castling
+            }
+            // Queenside castling
+            else if (dy == 1 || dy == 3) {
+
+                this.chessboard[dx][1].hasMoved = true; // Mark the rook as moved
+
+                this.chessboard[dx][4] = this.chessboard[dx][1]; // Move rook
+                this.chessboard[dx][1] = new Piece(dx, 1, "None", "-"); // Empty the rook's original
+                // square
+
+                // Update the rook's position
+                this.chessboard[dx][4].position[0] = dx;
+                this.chessboard[dx][4].position[1] = 4;
+
+                dy = 3; // New king move for castling
+            }
+        }
+
+        // ## En Passant. ##
+
+        // # Check if it is an en passant capture. #
+
+        // Check if the moving piece is a pawn and there is an en passant piece
+        // available.
+        if (isPawn && this.EnPassantPiece != null) {
+
+            // Check if the move is an en passant capture (moving diagonally to the square
+            // behind the opponent's pawn).
+
+            // White pawn capturing en passant
+            if (dx == this.EnPassantPiece.position[0] - 1
+                    && dy == this.EnPassantPiece.position[1]
+                    && turn.equals("White")) {
+                // Remove the pawn that was captured en passant
+                int el_x = this.EnPassantPiece.position[0];
+                int el_y = this.EnPassantPiece.position[1];
+                this.chessboard[el_x][el_y] = new Piece(el_x, el_y, "None", "-");
+            }
+            // Black pawn capturing en passant
+            else if (dx == this.EnPassantPiece.position[0] + 1
+                    && dy == this.EnPassantPiece.position[1] && turn.equals("Black")) {
+                // Remove the pawn that was captured en passant
+                int el_x = this.EnPassantPiece.position[0];
+                int el_y = this.EnPassantPiece.position[1];
+                this.chessboard[el_x][el_y] = new Piece(el_x, el_y, "None", "-");
+            }
+        }
+
+        // # Check if the move creates an en passant opportunity for the opponent. #
+
+        // Check if a pawn can be en passanted
+        if (isPawn && Math.abs(dx - x) == 2) {
+            if (this.EnPassantPiece != null) {
+                this.EnPassantPiece.toEnPassant = false;
+            }
+            selectedPiece.toEnPassant = true;
+            this.EnPassantPiece = selectedPiece;
+        } else { // Reset if enemy didn't use en passant or if he used it (in every case the
+            // toEnPassant should be reset after the opponent's move)
+            if (this.EnPassantPiece != null) {
+                this.EnPassantPiece.toEnPassant = false;
+            }
+            this.EnPassantPiece = null;
+        }
+
+        // Move the piece
+        selectedPiece.hasMoved = true;
+        this.chessboard[dx][dy] = selectedPiece;
+        this.chessboard[x][y] = new Piece(x, y, "None", "-");
+        this.chessboard[dx][dy].position[0] = dx;
+        this.chessboard[dx][dy].position[1] = dy;
+    }
 }

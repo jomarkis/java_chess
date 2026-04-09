@@ -78,13 +78,7 @@ class BoardTest {
         Piece movingPiece = board.chessboard[move.x][move.y];
 
         // Move the piece
-        board.chessboard[move.nx][move.ny] = movingPiece;
-        board.chessboard[move.x][move.y] = new Piece(move.x, move.y, "None", "-");
-
-        // Update Piece's Cords
-        movingPiece.position[0] = move.nx;
-        movingPiece.position[1] = move.ny;
-        movingPiece.hasMoved = true;
+        board.makeMove(move, movingPiece);
     }
 
     @Test
